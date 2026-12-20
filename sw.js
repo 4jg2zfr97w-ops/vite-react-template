@@ -1,4 +1,4 @@
-const CACHE = 'garagemate-shell-v6';
+const CACHE = 'garagemate-shell-v7';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/supabase.js', '/hero-honda-pilot.webp', '/art-under-the-hood.webp', '/art-tools-and-parts.webp', '/art-garage-coupe.webp'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
