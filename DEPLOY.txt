@@ -1,0 +1,13 @@
+1. Unzip this folder on your Mac.
+2. Open Terminal, type "cd " (with a space), drag the GarageMate-Deploy folder into the window, press Return.
+3. Run: npx wrangler login      (approve in the browser, first time only)
+4. Run: npx wrangler deploy
+The app updates at https://fragrant-lab-c77b.wrosembert.workers.dev (same address, no new Worker).
+To undo: Cloudflare dashboard > fragrant-lab-c77b > Deployments > roll back.
+
+NEW in this build: an "Update" banner. After this version is live, future updates show
+"A new version of GarageMate is ready. [Update]" inside the app. Tap it and the app reloads on the new version.
+(People already on an older build get the banner the first time they open the app after this deploy.)
+
+GitHub alternative: commit wrangler.jsonc and the public folder to the repo that is connected to Cloudflare
+(Workers & Pages > fragrant-lab-c77b > Settings > Builds). Cloudflare deploys it automatically.

@@ -2756,7 +2756,44 @@ window.gmApplyCloudData = (next) => {
 
 <script>
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(err => console.warn('GarageMate offline setup unavailable:', err)); });
+  // Update flow: a new version downloads quietly, then an "Update" banner appears. Nothing changes until the person taps it.
+  let reloading = false;
+  function showUpdateBanner(worker) {
+    if (document.getElementById('gm-update')) return;
+    const bar = document.createElement('div');
+    bar.id = 'gm-update';
+    bar.setAttribute('role', 'status');
+    bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:99998;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:#1b2430;color:#fff;font:600 14px/1.3 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.35)';
+    const msg = document.createElement('span');
+    msg.textContent = 'A new version of GarageMate is ready.';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'Update';
+    btn.style.cssText = 'border:0;border-radius:10px;padding:9px 16px;background:#f5a623;color:#1b2430;font:700 14px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;cursor:pointer';
+    btn.addEventListener('click', () => { btn.disabled = true; btn.textContent = 'Updating\u2026'; worker.postMessage({ type: 'SKIP_WAITING' }); });
+    bar.append(msg, btn);
+    document.body.appendChild(bar);
+  }
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').then(reg => {
+      if (reg.waiting && navigator.serviceWorker.controller) showUpdateBanner(reg.waiting);
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdateBanner(nw);
+        });
+      });
+      const check = () => reg.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+      setInterval(check, 30 * 60 * 1000);
+    }).catch(err => console.warn('GarageMate offline setup unavailable:', err));
+  });
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloading) return;
+    reloading = true;
+    location.reload();
+  });
 }
 </script>
 
